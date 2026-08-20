@@ -270,6 +270,26 @@
                 </div>
             </div>
 
+            <!-- Published Site API Settings Toggle -->
+            <div class="pt-2 border-t border-purple-100">
+                <button onclick="toggleApiSettings()" class="text-xs font-bold text-purple-600 hover:text-purple-800 flex items-center space-x-1 focus:outline-none">
+                    <span>⚙️</span>
+                    <span>Published Site API Settings (Optional)</span>
+                    <span id="api-toggle-arrow">▼</span>
+                </button>
+                
+                <div id="api-settings-panel" class="hidden mt-2 p-3 bg-purple-50 rounded-2xl border border-purple-200 space-y-2 text-xs">
+                    <p class="text-slate-600 font-quicksand font-bold">Hosting on your own site? Enter your free Gemini API key so live AI generation works anywhere:</p>
+                    <div class="flex space-x-2">
+                        <input type="password" id="user-api-key" placeholder="Paste Gemini API Key..." class="flex-grow p-2 rounded-xl border border-purple-300 font-mono text-xs focus:outline-none focus:border-purple-500">
+                        <button onclick="saveApiKeyInput()" class="bg-purple-600 hover:bg-purple-700 text-white font-bold px-3 py-1.5 rounded-xl shadow-sm">Save</button>
+                    </div>
+                    <p class="text-[10px] text-purple-500 font-bold">
+                        Don't have one? Get a free key at <a href="https://aistudio.google.com/app/apikey" target="_blank" class="underline text-purple-700">Google AI Studio</a>. If blank, built-in magic packs will be used!
+                    </p>
+                </div>
+            </div>
+
             <div id="ai-status" class="hidden text-center py-2 text-purple-600 font-bold text-sm animate-pulse">
                 🔮 Generating magical questions... Please wait!
             </div>
@@ -633,9 +653,85 @@
             startGame('mixed');
         }
 
+        // --- STREAMING_CHUNK: Offline Topic Fallbacks & API Key Management... ---
+        const OFFLINE_TOPICS = {
+            'dino': [
+                { clue: "I am a giant dinosaur with sharp teeth and a huge roar!", emoji: "🦖", options: ["T-Rex", "Elephant", "Crocodile", "Lizard"], answer: 0, hint: "Known as King of Dinosaurs!" },
+                { clue: "I have three horns on my face and a big neck frill.", emoji: "🦕", options: ["Triceratops", "Rhino", "Goat", "Bull"], answer: 0, hint: "Tri means three!" },
+                { clue: "I have a super long neck to reach leaves high up in trees.", emoji: "🦕", options: ["Brachiosaurus", "Giraffe", "Snake", "Ostrich"], answer: 0, hint: "Longest neck dinosaur!" },
+                { clue: "I am a dinosaur with sharp spiked plates along my back.", emoji: "🦕", options: ["Stegosaurus", "Turtle", "Armadillo", "Fish"], answer: 0, hint: "Look at the spiked tail!" },
+                { clue: "I am a flying reptile that soared in the sky during dinosaur times.", emoji: "🦅", options: ["Pterodactyl", "Eagle", "Bat", "Airplane"], answer: 0, hint: "Wings made of skin!" }
+            ],
+            'space': [
+                { clue: "I am the bright yellow star in the sky that keeps Earth warm.", emoji: "☀️", options: ["Sun", "Moon", "Comet", "Rocket"], answer: 0, hint: "Shines during daytime!" },
+                { clue: "I glow at night in the sky and change my shape during the month.", emoji: "🌙", options: ["Moon", "Lamp", "Cloud", "Star"], answer: 0, hint: "Astronauts walked on me!" },
+                { clue: "We are giant balls of rock and gas floating around the Sun.", emoji: "🪐", options: ["Planets", "Balloons", "Kites", "Islands"], answer: 0, hint: "Earth, Mars, Jupiter!" },
+                { clue: "I blast off into space with fire and smoke!", emoji: "🚀", options: ["Rocket", "Car", "Helicopter", "Submarine"], answer: 0, hint: "3, 2, 1, Blast off!" },
+                { clue: "I wear a white space suit and helmet to float in space.", emoji: "👨‍🚀", options: ["Astronaut", "Pilot", "Diver", "Doctor"], answer: 0, hint: "Space traveler!" }
+            ],
+            'food': [
+                { clue: "I am round, sliced into triangles, with cheese and toppings.", emoji: "🍕", options: ["Pizza", "Pancake", "Cookie", "Sandwich"], answer: 0, hint: "Popular Italian dish!" },
+                { clue: "I am a cold, sweet treat on a cone or stick for hot days.", emoji: "🍦", options: ["Ice Cream", "Soup", "Cake", "Bread"], answer: 0, hint: "Melts quickly in sun!" },
+                { clue: "I am yellow, long, and monkeys love to peel and eat me.", emoji: "🍌", options: ["Banana", "Lemon", "Corn", "Mango"], answer: 0, hint: "High in potassium!" },
+                { clue: "I am a red, crunchy, sweet fruit that grows on trees.", emoji: "🍎", options: ["Apple", "Tomato", "Strawberry", "Cherry"], answer: 0, hint: "An apple a day!" },
+                { clue: "I am made with two slices of bread filled with delicious jam or cheese.", emoji: "🥪", options: ["Sandwich", "Burger", "Taco", "Donut"], answer: 0, hint: "Great for school lunchbox!" }
+            ],
+            'ocean': [
+                { clue: "I am a huge sea creature that blows water out of my blowhole.", emoji: "🐳", options: ["Whale", "Shark", "Dolphin", "Octopus"], answer: 0, hint: "Largest animal on Earth!" },
+                { clue: "I have eight long arms and live deep in the ocean.", emoji: "🐙", options: ["Octopus", "Crab", "Starfish", "Jellyfish"], answer: 0, hint: "Octo means eight!" },
+                { clue: "I have sharp teeth and a fin sticking out of the ocean water.", emoji: "🦈", options: ["Shark", "Whale", "Seal", "Turtle"], answer: 0, hint: "Famous ocean predator!" },
+                { clue: "I am shaped like a five-pointed star on the sandy seafloor.", emoji: "⭐", options: ["Starfish", "Coral", "Clam", "Seahorse"], answer: 0, hint: "Star in the ocean!" },
+                { clue: "I have a hard shell and walk sideways on the beach.", emoji: "🦀", options: ["Crab", "Lobster", "Shrimp", "Snail"], answer: 0, hint: "Pinchers on my claws!" }
+            ]
+        };
+
+        function toggleApiSettings() {
+            const panel = document.getElementById('api-settings-panel');
+            const arrow = document.getElementById('api-toggle-arrow');
+            const isHidden = panel.classList.contains('hidden');
+            if (isHidden) {
+                panel.classList.remove('hidden');
+                arrow.innerText = '▲';
+                document.getElementById('user-api-key').value = localStorage.getItem('gemini_api_key') || '';
+            } else {
+                panel.classList.add('hidden');
+                arrow.innerText = '▼';
+            }
+        }
+
+        function saveApiKeyInput() {
+            const key = document.getElementById('user-api-key').value.trim();
+            if (key) {
+                localStorage.setItem('gemini_api_key', key);
+                alert("Gemini API Key saved successfully to your browser!");
+            } else {
+                localStorage.removeItem('gemini_api_key');
+                alert("API Key cleared from browser.");
+            }
+        }
+
+        function getOfflineFallbackQuestions(topicQuery) {
+            const q = topicQuery.toLowerCase();
+            let key = 'space';
+            if (q.includes('dino')) key = 'dino';
+            else if (q.includes('food') || q.includes('yummy') || q.includes('eat') || q.includes('pizza')) key = 'food';
+            else if (q.includes('ocean') || q.includes('sea') || q.includes('fish') || q.includes('water')) key = 'ocean';
+            else if (q.includes('space') || q.includes('planet') || q.includes('star') || q.includes('rocket')) key = 'space';
+            else {
+                // Return a mix from built-in question bank
+                const all = [...QUESTION_BANK['living'], ...QUESTION_BANK['non-living'], ...QUESTION_BANK['action']];
+                return shuffleArray(all).slice(0, 5);
+            }
+            return OFFLINE_TOPICS[key];
+        }
+
         // --- STREAMING_CHUNK: AI Integration Modal Functions... ---
         function openAiModal() {
             document.getElementById('ai-modal').classList.remove('hidden');
+            const savedKey = localStorage.getItem('gemini_api_key');
+            if (savedKey) {
+                document.getElementById('user-api-key').value = savedKey;
+            }
         }
 
         function closeAiModal() {
@@ -659,7 +755,9 @@
             const systemPrompt = "You are an elementary school English teacher creating fun word guessing questions for kids ages 6 to 9 (Standard 1-3). Keep language simple, clear, and encouraging. Generate 5 multiple choice questions.";
             const userQuery = `Create 5 word guessing questions about the topic: "${topic}". Each question must have a clue understandable by a 7-year-old, a fitting single emoji, 4 distinct options, an index for the correct answer (0-3), and a gentle hint.`;
 
-            const apiKey = ""; // Leave blank for dynamic runtime key insertion
+            // Use stored user API key if published externally, or default empty string for Canvas execution
+            const savedKey = localStorage.getItem('gemini_api_key') || "";
+            const apiKey = savedKey;
             const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
 
             const payload = {
@@ -687,30 +785,46 @@
                 }
             };
 
+            let success = false;
             try {
-                const response = await fetch(apiUrl, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(payload)
-                });
-
-                const result = await response.json();
-                statusEl.classList.add('hidden');
-
-                if (result.candidates && result.candidates[0]?.content?.parts[0]?.text) {
-                    const parsedQuestions = JSON.parse(result.candidates[0].content.parts[0].text);
-                    if (Array.isArray(parsedQuestions) && parsedQuestions.length > 0) {
-                        closeAiModal();
-                        startGame('ai', parsedQuestions);
-                        return;
+                // Retry with backoff if network throttling occurs
+                let response = null;
+                for (let attempt = 0; attempt < 2; attempt++) {
+                    try {
+                        response = await fetch(apiUrl, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(payload)
+                        });
+                        if (response.ok) break;
+                    } catch (e) {
+                        // wait before retry
+                        await new Promise(r => setTimeout(r, 1000 * (attempt + 1)));
                     }
                 }
-                alert("Oops! Magic generation failed. Trying again with default questions.");
+
+                if (response && response.ok) {
+                    const result = await response.json();
+                    if (result.candidates && result.candidates[0]?.content?.parts[0]?.text) {
+                        const parsedQuestions = JSON.parse(result.candidates[0].content.parts[0].text);
+                        if (Array.isArray(parsedQuestions) && parsedQuestions.length > 0) {
+                            statusEl.classList.add('hidden');
+                            closeAiModal();
+                            startGame('ai', parsedQuestions);
+                            success = true;
+                            return;
+                        }
+                    }
+                }
             } catch (err) {
-                console.error("Gemini API Error:", err);
-                statusEl.classList.add('hidden');
-                alert("Couldn't generate AI questions right now. Enjoy our built-in categories!");
+                console.log("Live Gemini API call unavailable, switching to offline fallback pack.");
             }
+
+            statusEl.classList.add('hidden');
+            // If API call fails or no key was provided on published site, use smart offline topic generator
+            const fallbackQuestions = getOfflineFallbackQuestions(topic);
+            closeAiModal();
+            startGame('ai', fallbackQuestions);
         }
     </script>
 </body>
