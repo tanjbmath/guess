@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Word Guessing Game for Kids!</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        fredoka: ['Fredoka', 'sans-serif'],
+                        quicksand: ['Quicksand', 'sans-serif'],
+                    },
+                    colors: {
+                        skyBlue: '#38bdf8',
+                        warmYellow: '#fbbf24',
+                        softPink: '#f472b6',
+                        freshGreen: '#4ade80',
+                        funPurple: '#a78bfa',
+                    },
+                    boxShadow: {
+                        'fun': '0 8px 0px 0px rgba(0, 0, 0, 0.15)',
+                        'fun-sm': '0 4px 0px 0px rgba(0, 0, 0, 0.12)',
+                        'fun-lg': '0 12px 0px 0px rgba(0, 0, 0, 0.15)',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Fredoka', cursive, sans-serif;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        .bounce-hover:hover {
+            transform: translateY(-4px);
+        }
+        .pop-click:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0px 0px rgba(0, 0, 0, 0.15) !important;
+        }
+        @keyframes pulse-light {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        .pulse-btn {
+            animation: pulse-light 2s infinite ease-in-out;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-amber-100 via-sky-100 to-purple-100 min-h-screen text-slate-800 flex flex-col justify-between p-3 md:p-6 antialiased">
+
+    <header class="max-w-4xl w-full mx-auto flex items-center justify-between bg-white/80 backdrop-blur-md rounded-3xl p-4 shadow-fun border-4 border-white mb-4">
+        <div class="flex items-center space-x-3 cursor-pointer" onclick="showScreen('category-screen')">
+            <span class="text-3xl md:text-4xl animate-bounce">💡</span>
+            <div>
+                <h1 class="text-2xl md:text-3xl font-bold tracking-wide text-amber-500 leading-none">Word Quest</h1>
+                <p class="text-xs md:text-sm font-quicksand font-bold text-slate-500">Guessing Game for Kids!</p>
+            </div>
+        </div>
+        <div class="flex items-center space-x-2">
+            <!-- Sound Toggle -->
+            <button id="sound-btn" onclick="toggleSound()" class="bg-amber-100 hover:bg-amber-200 text-amber-700 p-2 md:p-3 rounded-2xl shadow-fun-sm border-2 border-amber-300 transition-all font-bold flex items-center text-sm md:text-base">
+                <span id="sound-icon">🔊</span>
+            </button>
+            <!-- AI Generator Button -->
+            <button onclick="openAiModal()" class="bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white font-bold px-3 py-2 md:px-4 md:py-2.5 rounded-2xl shadow-fun-sm border-2 border-white transition-all text-xs md:text-sm flex items-center space-x-1.5 pulse-btn">
+                <span>✨</span>
+                <span class="hidden sm:inline">AI Magic Topics</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- MAIN CONTAINER -->
+    <main class="max-w-4xl w-full mx-auto flex-grow flex flex-col justify-center my-2">
+
+        <section id="category-screen" class="space-y-6">
+            <div class="text-center bg-white/90 rounded-3xl p-6 shadow-fun border-4 border-white">
+                <h2 class="text-2xl md:text-4xl font-bold text-sky-600 mb-2">Pick a Fun Category! 🎈</h2>
+                <p class="text-slate-600 font-quicksand font-bold text-sm md:text-base">Read the clue, look at the options, and guess the right word!</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6">
+                <!-- Living Things -->
+                <button onclick="startGame('living')" class="bg-emerald-400 hover:bg-emerald-500 text-white p-6 rounded-3xl shadow-fun border-4 border-white transition-all bounce-hover pop-click flex flex-col items-center justify-center text-center group">
+                    <span class="text-6xl mb-3 group-hover:scale-110 transition-transform">🐶 🌿</span>
+                    <span class="text-2xl font-bold tracking-wide">Living Things</span>
+                    <span class="text-xs font-quicksand font-bold bg-emerald-600/30 px-3 py-1 rounded-full mt-2">Animals, Plants & Humans</span>
+                </button>
+
+                <!-- Non-Living Things -->
+                <button onclick="startGame('non-living')" class="bg-sky-400 hover:bg-sky-500 text-white p-6 rounded-3xl shadow-fun border-4 border-white transition-all bounce-hover pop-click flex flex-col items-center justify-center text-center group">
+                    <span class="text-6xl mb-3 group-hover:scale-110 transition-transform">🚗 ✏️</span>
+                    <span class="text-2xl font-bold tracking-wide">Non-Living Things</span>
+                    <span class="text-xs font-quicksand font-bold bg-sky-600/30 px-3 py-1 rounded-full mt-2">Toys, Tools & Objects</span>
+                </button>
+
+                <!-- Action Verbs -->
+                <button onclick="startGame('action')" class="bg-amber-400 hover:bg-amber-500 text-white p-6 rounded-3xl shadow-fun border-4 border-white transition-all bounce-hover pop-click flex flex-col items-center justify-center text-center group">
+                    <span class="text-6xl mb-3 group-hover:scale-110 transition-transform">🏃 🏊</span>
+                    <span class="text-2xl font-bold tracking-wide">Action Verbs</span>
+                    <span class="text-xs font-quicksand font-bold bg-amber-600/30 px-3 py-1 rounded-full mt-2">Doing Words & Movement</span>
+                </button>
+            </div>
+
+            <!-- Mixed Game -->
+            <button onclick="startGame('mixed')" class="w-full bg-gradient-to-r from-purple-500 via-pink-500 to-indigo-500 hover:opacity-95 text-white p-5 rounded-3xl shadow-fun border-4 border-white transition-all bounce-hover pop-click flex items-center justify-center space-x-3">
+                <span class="text-3xl">🎯</span>
+                <span class="text-xl md:text-2xl font-bold">Play Super Mix (All Categories!)</span>
+            </button>
+        </section>
+
+        <section id="game-screen" class="hidden space-y-4">
+            <!-- Progress & Stats Header -->
+            <div class="bg-white/90 rounded-3xl p-4 shadow-fun border-4 border-white flex items-center justify-between flex-wrap gap-2">
+                <!-- Level / Progress -->
+                <div class="flex items-center space-x-2">
+                    <span id="category-badge" class="bg-purple-100 text-purple-700 font-bold px-3 py-1 rounded-xl text-xs md:text-sm border border-purple-200">Living Things</span>
+                    <span class="text-slate-400 font-bold text-sm">|</span>
+                    <span id="question-progress" class="text-slate-700 font-bold text-sm md:text-base">Question 1/10</span>
+                </div>
+
+                <!-- Stars & Score -->
+                <div class="flex items-center space-x-4">
+                    <div class="flex items-center space-x-1 bg-amber-50 px-3 py-1 rounded-xl border border-amber-200">
+                        <span class="text-amber-500 text-lg">⭐</span>
+                        <span id="score-text" class="font-bold text-amber-700 text-sm md:text-base">0</span>
+                    </div>
+                    <div class="flex items-center space-x-1 bg-pink-50 px-3 py-1 rounded-xl border border-pink-200">
+                        <span class="text-pink-500 text-lg">🔥</span>
+                        <span id="streak-text" class="font-bold text-pink-700 text-sm md:text-base">0 Streak</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Progress Bar -->
+            <div class="w-full bg-white/60 h-4 rounded-full overflow-hidden p-0.5 shadow-inner border border-white">
+                <div id="progress-bar-fill" class="bg-gradient-to-r from-emerald-400 to-sky-400 h-full rounded-full transition-all duration-300" style="width: 10%;"></div>
+            </div>
+
+            <!-- Main Question Card -->
+            <div class="bg-white rounded-3xl p-6 md:p-8 shadow-fun-lg border-4 border-white text-center relative overflow-hidden">
+                <div class="flex justify-between items-start mb-4">
+                    <!-- Text to Speech Button -->
+                    <button onclick="readQuestionAloud()" class="bg-sky-100 hover:bg-sky-200 text-sky-700 font-bold px-3 py-2 rounded-2xl border-2 border-sky-300 text-xs md:text-sm flex items-center space-x-1 transition-all">
+                        <span>🔊</span>
+                        <span>Read Aloud</span>
+                    </button>
+
+                    <!-- Hint Button -->
+                    <button id="hint-btn" onclick="useHint()" class="bg-amber-100 hover:bg-amber-200 text-amber-700 font-bold px-3 py-2 rounded-2xl border-2 border-amber-300 text-xs md:text-sm flex items-center space-x-1 transition-all">
+                        <span>💡</span>
+                        <span>Hint</span>
+                    </button>
+                </div>
+
+                <!-- Text Clue -->
+                <p id="clue-text" class="text-xl md:text-2xl font-quicksand font-bold text-slate-800 my-4 leading-relaxed max-w-2xl mx-auto">
+                    Loading clue...
+                </p>
+
+                <!-- Hint Text Display Area -->
+                <div id="hint-box" class="hidden mt-3 bg-amber-50 text-amber-800 p-3 rounded-2xl border border-amber-200 font-quicksand font-bold text-sm md:text-base animate-fade-in">
+                    💡 Hint: <span id="hint-text">...</span>
+                </div>
+            </div>
+
+            <!-- Multiple Choice Options Grid (4 Options) -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 md:gap-4">
+                <button onclick="checkAnswer(0)" id="option-0" class="option-btn bg-white hover:bg-sky-50 border-4 border-sky-200 hover:border-sky-400 text-slate-800 p-4 md:p-5 rounded-3xl shadow-fun text-lg md:text-xl font-bold transition-all bounce-hover pop-click text-left flex items-center justify-between">
+                    <span class="option-label font-bold text-sky-500 bg-sky-100 px-3 py-1 rounded-xl text-sm">A</span>
+                    <span class="option-text flex-grow ml-3">Option 1</span>
+                    <span class="option-icon text-2xl hidden"></span>
+                </button>
+
+                <button onclick="checkAnswer(1)" id="option-1" class="option-btn bg-white hover:bg-emerald-50 border-4 border-emerald-200 hover:border-emerald-400 text-slate-800 p-4 md:p-5 rounded-3xl shadow-fun text-lg md:text-xl font-bold transition-all bounce-hover pop-click text-left flex items-center justify-between">
+                    <span class="option-label font-bold text-emerald-500 bg-emerald-100 px-3 py-1 rounded-xl text-sm">B</span>
+                    <span class="option-text flex-grow ml-3">Option 2</span>
+                    <span class="option-icon text-2xl hidden"></span>
+                </button>
+
+                <button onclick="checkAnswer(2)" id="option-2" class="option-btn bg-white hover:bg-amber-50 border-4 border-amber-200 hover:border-amber-400 text-slate-800 p-4 md:p-5 rounded-3xl shadow-fun text-lg md:text-xl font-bold transition-all bounce-hover pop-click text-left flex items-center justify-between">
+                    <span class="option-label font-bold text-amber-500 bg-amber-100 px-3 py-1 rounded-xl text-sm">C</span>
+                    <span class="option-text flex-grow ml-3">Option 3</span>
+                    <span class="option-icon text-2xl hidden"></span>
+                </button>
+
+                <button onclick="checkAnswer(3)" id="option-3" class="option-btn bg-white hover:bg-purple-50 border-4 border-purple-200 hover:border-purple-400 text-slate-800 p-4 md:p-5 rounded-3xl shadow-fun text-lg md:text-xl font-bold transition-all bounce-hover pop-click text-left flex items-center justify-between">
+                    <span class="option-label font-bold text-purple-500 bg-purple-100 px-3 py-1 rounded-xl text-sm">D</span>
+                    <span class="option-text flex-grow ml-3">Option 4</span>
+                    <span class="option-icon text-2xl hidden"></span>
+                </button>
+            </div>
+
+            <!-- Feedback Banner -->
+            <div id="feedback-banner" class="hidden rounded-2xl p-4 text-center font-bold text-lg md:text-xl transition-all shadow-fun border-4 border-white">
+                <span id="feedback-text">Good job!</span>
+            </div>
+        </section>
+
+        <section id="result-screen" class="hidden space-y-6 text-center max-w-xl mx-auto">
+            <div class="bg-white rounded-3xl p-8 shadow-fun-lg border-4 border-white space-y-4">
+                <div class="text-7xl animate-bounce" id="result-emoji">🌟</div>
+                <h2 class="text-3xl md:text-4xl font-bold text-amber-500" id="result-title">Super Star!</h2>
+                <p class="text-slate-600 font-quicksand font-bold text-lg" id="result-subtitle">You did an amazing job!</p>
+
+                <!-- Stars Row -->
+                <div class="flex justify-center space-x-2 text-4xl my-3" id="stars-container">
+                    <span>⭐</span><span>⭐</span><span>⭐</span>
+                </div>
+
+                <!-- Final Stats -->
+                <div class="bg-slate-50 p-4 rounded-2xl border-2 border-slate-200 space-y-2 font-quicksand font-bold text-slate-700">
+                    <div class="flex justify-between">
+                        <span>Total Score:</span>
+                        <span id="final-score" class="text-amber-600">0 Points</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span>Accuracy:</span>
+                        <span id="final-accuracy" class="text-emerald-600">0%</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span>Highest Streak:</span>
+                        <span id="final-streak" class="text-pink-600">0 🔥</span>
+                    </div>
+                </div>
+
+                <div class="pt-4 space-y-3">
+                    <button onclick="replayGame()" class="w-full bg-emerald-400 hover:bg-emerald-500 text-white p-4 rounded-2xl shadow-fun border-2 border-white transition-all bounce-hover pop-click font-bold text-xl flex items-center justify-center space-x-2">
+                        <span>🔄</span>
+                        <span>Play Again</span>
+                    </button>
+                    <button onclick="showScreen('category-screen')" class="w-full bg-sky-400 hover:bg-sky-500 text-white p-4 rounded-2xl shadow-fun border-2 border-white transition-all bounce-hover pop-click font-bold text-xl flex items-center justify-center space-x-2">
+                        <span>🏠</span>
+                        <span>Choose Another Category</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <div id="ai-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border-4 border-purple-300 space-y-4">
+            <div class="flex justify-between items-center">
+                <div class="flex items-center space-x-2">
+                    <span class="text-3xl">✨</span>
+                    <h3 class="text-2xl font-bold text-purple-700">AI Topic Generator</h3>
+                </div>
+                <button onclick="closeAiModal()" class="text-slate-400 hover:text-slate-600 text-2xl font-bold">&times;</button>
+            </div>
+            
+            <p class="text-slate-600 font-quicksand font-bold text-sm">Type any topic you love (or choose a quick idea), and AI will create brand new questions for you!</p>
+
+            <input type="text" id="ai-topic-input" placeholder="e.g. Dinosaurs, Planets, Sea Animals..." class="w-full p-4 rounded-2xl border-2 border-purple-200 focus:border-purple-500 focus:outline-none font-quicksand font-bold text-slate-800">
+
+            <!-- Quick Suggestions -->
+            <div class="space-y-1">
+                <p class="text-xs text-slate-400 font-bold uppercase">Quick Topics:</p>
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="setAiTopic('🦖 Dinosaurs')" class="bg-purple-50 hover:bg-purple-100 text-purple-700 font-bold text-xs px-3 py-1.5 rounded-xl border border-purple-200">🦖 Dinosaurs</button>
+                    <button onclick="setAiTopic('🚀 Outer Space')" class="bg-purple-50 hover:bg-purple-100 text-purple-700 font-bold text-xs px-3 py-1.5 rounded-xl border border-purple-200">🚀 Outer Space</button>
+                    <button onclick="setAiTopic('🍕 Yummy Food')" class="bg-purple-50 hover:bg-purple-100 text-purple-700 font-bold text-xs px-3 py-1.5 rounded-xl border border-purple-200">🍕 Yummy Food</button>
+                    <button onclick="setAiTopic('🐬 Ocean Life')" class="bg-purple-50 hover:bg-purple-100 text-purple-700 font-bold text-xs px-3 py-1.5 rounded-xl border border-purple-200">🐬 Ocean Life</button>
+                </div>
+            </div>
+
+            <div id="ai-status" class="hidden text-center py-2 text-purple-600 font-bold text-sm animate-pulse">
+                🔮 Generating magical questions... Please wait!
+            </div>
+
+            <div class="flex space-x-3 pt-2">
+                <button onclick="closeAiModal()" class="w-1/3 bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold p-3 rounded-2xl text-sm">Cancel</button>
+                <button onclick="generateAiQuestions()" class="w-2/3 bg-gradient-to-r from-purple-500 to-pink-500 hover:opacity-95 text-white font-bold p-3 rounded-2xl shadow-fun-sm text-sm">Generate Game 🚀</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="max-w-4xl w-full mx-auto text-center py-3 text-slate-500 text-xs font-quicksand font-bold">
+        Made for Primary 1 to 3 Students • Fun Learning Everyday! 🌟
+    </footer>
+
+    <script>
+        // --- 54 PRE-BUILT QUESTIONS BANK (Suitable for Standard 1 - Standard 3) ---
+        const QUESTION_BANK = {
+            'living': [
+                { clue: "I have four legs and I love to bark. I am a loyal pet.", emoji: "🐶", options: ["Dog", "Chair", "Car", "Clock"], answer: 0, hint: "I say 'Woof Woof!'" },
+                { clue: "I have soft fur and I like to drink milk. I say meow!", emoji: "🐱", options: ["Pencil", "Cat", "Table", "Bicycle"], answer: 1, hint: "I catch mice!" },
+                { clue: "I fly in the sky and have beautiful, colorful wings.", emoji: "🦋", options: ["Shoe", "Book", "Butterfly", "Spoon"], answer: 2, hint: "I start as a caterpillar." },
+                { clue: "I am green and I live in soil. I need water and sun to grow.", emoji: "🪴", options: ["Plant", "Telephone", "Bag", "Bottle"], answer: 0, hint: "I have leaves and flowers." },
+                { clue: "I swim in the water and have colorful scales and fins.", emoji: "🐟", options: ["Computer", "Lamp", "Cup", "Fish"], answer: 3, hint: "I breathe with gills underwater." },
+                { clue: "I have a big yellow center and tall green stem.", emoji: "🌻", options: ["Sunflower", "Hat", "Key", "Scissors"], answer: 0, hint: "I look like the bright sun!" },
+                { clue: "I am green, I love to hop, and I say ribbit!", emoji: "🐸", options: ["Car", "Frog", "Desk", "Eraser"], answer: 1, hint: "I like swimming in ponds." },
+                { clue: "I have a trunk and large ears. I am very big!", emoji: "🐘", options: ["Clock", "Box", "Elephant", "Shirt"], answer: 2, hint: "I am the largest land animal." },
+                { clue: "I fly in the sky, live in a nest, and lay eggs.", emoji: "🐦", options: ["Bird", "Pillow", "Fork", "Umbrella"], answer: 0, hint: "I chirp in the morning." },
+                { clue: "I love to eat bananas and swing on trees.", emoji: "🐒", options: ["Ball", "Monkey", "Bed", "Window"], answer: 1, hint: "I have a long tail." },
+                { clue: "I make sweet honey and buzz around bright flowers.", emoji: "🐝", options: ["Radio", "Mirror", "Bee", "Glass"], answer: 2, hint: "I say 'BZZZZ!'" },
+                { clue: "I am called the King of the Jungle and have a big mane.", emoji: "🦁", options: ["Lion", "Door", "Ruler", "Towel"], answer: 0, hint: "I make a loud roar!" },
+                { clue: "I carry my hard shell house on my back and walk slowly.", emoji: "🐢", options: ["Bucket", "Turtle", "Pen", "Comb"], answer: 1, hint: "I am very patient and slow." },
+                { clue: "I grow in the forest with a red cap and white spots.", emoji: "🍄", options: ["Spoon", "Mushroom", "Fan", "Phone"], answer: 1, hint: "Fungi growing after rain." },
+                { clue: "I say quack quack and love to swim in the lake.", emoji: "🦆", options: ["Duck", "Watch", "Sofa", "Plate"], answer: 0, hint: "I have webbed feet." },
+                { clue: "I am a young human who drinks milk and sleeps in a crib.", emoji: "👶", options: ["Guitar", "Baby", "Camera", "Basket"], answer: 1, hint: "I say 'Goo-Goo Ga-Ga!'" },
+                { clue: "I stay awake at night with my big wide eyes.", emoji: "🦉", options: ["Balloon", "Owl", "Soap", "Brush"], answer: 1, hint: "I say 'Hoot Hoot!'" },
+                { clue: "I am a big sea animal with sharp teeth.", emoji: "🦈", options: ["Shark", "Cabinet", "Broom", "Rug"], answer: 0, hint: "I have a fin on my back." }
+            ],
+            'non-living': [
+                { clue: "I have four wheels and my driver takes you everywhere.", emoji: "🚗", options: ["Horse", "Tree", "Car", "Rabbit"], answer: 2, hint: "Needs petrol to move." },
+                { clue: "You use me to write and draw in your notebook.", emoji: "✏️", options: ["Pencil", "Bird", "Flower", "Dog"], answer: 0, hint: "You can sharpen me!" },
+                { clue: "I have hands and numbers, but no arms. I tell the time.", emoji: "⏰", options: ["Elephant", "Clock", "Grass", "Frog"], answer: 1, hint: "Tick-tock!" },
+                { clue: "You wear me on your feet when you go out to play.", emoji: "👟", options: ["Shoe", "Fish", "Cat", "Sun"], answer: 0, hint: "You tie my laces." },
+                { clue: "You sit on me when you are studying at your desk.", emoji: "🪑", options: ["Butterfly", "Chair", "Duck", "Lion"], answer: 1, hint: "Has four wooden or plastic legs." },
+                { clue: "You open me to read stories and look at pictures.", emoji: "📖", options: ["Book", "Turtle", "Bee", "Cow"], answer: 0, hint: "Made of paper pages." },
+                { clue: "I open over your head to keep you dry from rain.", emoji: "☂️", options: ["Pig", "Umbrella", "Sheep", "Bear"], answer: 1, hint: "Used in sunny or rainy weather." },
+                { clue: "I have two pedals and two wheels. You ride me!", emoji: "🚲", options: ["Bicycle", "Whale", "Snake", "Tiger"], answer: 0, hint: "Wear a helmet when riding me." },
+                { clue: "You use me to cut paper and craft items.", emoji: "✂️", options: ["Scissors", "Panda", "Giraffe", "Crocodile"], answer: 0, hint: "Be careful with sharp blades!" },
+                { clue: "You drink warm milk or chocolate from me.", emoji: "🥛", options: ["Cup", "Penguin", "Kangaroo", "Zebra"], answer: 0, hint: "Holds hot or cold liquids." },
+                { clue: "I shine bright in the night room when you switch me on.", emoji: "💡", options: ["Lamp", "Mouse", "Dolphin", "Ant"], answer: 0, hint: "Uses lightbulbs." },
+                { clue: "You lock your front door with me for safety.", emoji: "🔑", options: ["Key", "Hippo", "Cheetah", "Flamingo"], answer: 0, hint: "Fits into a keyhole." },
+                { clue: "You put your books in me and wear me on your back to school.", emoji: "🎒", options: ["Bag", "Goat", "Parrot", "Fox"], answer: 0, hint: "School backpack!" },
+                { clue: "You eat soup with me during lunchtime.", emoji: "🥄", options: ["Spoon", "Camel", "Koala", "Ostrich"], answer: 0, hint: "It has a rounded bowl shape." },
+                { clue: "You sleep on me at night with a soft pillow.", emoji: "🛌", options: ["Bed", "Seal", "Lobster", "Octopus"], answer: 0, hint: "Sweet dreams here!" },
+                { clue: "I ring when someone calls your parents.", emoji: "📱", options: ["Phone", "Gorilla", "Peacock", "Crab"], answer: 0, hint: "A smartphone!" },
+                { clue: "You kick me into the goal net when playing games.", emoji: "⚽", options: ["Ball", "Deer", "Hamster", "Eagle"], answer: 0, hint: "Round soccer ball!" },
+                { clue: "I stay on the wall to show cool photos.", emoji: "🖼️", options: ["Frame", "Chicken", "Swan", "Turkey"], answer: 0, hint: "Holds pictures." }
+            ],
+            'action': [
+                { clue: "Pushing off the ground with both feet into the air!", emoji: "🦘", options: ["Jump", "Sleep", "Sit", "Read"], answer: 0, hint: "Kangaroos do this!" },
+                { clue: "Moving fast on your feet in a race.", emoji: "🏃", options: ["Run", "Write", "Draw", "Eat"], answer: 0, hint: "Fast movement!" },
+                { clue: "Moving through water using your arms and legs.", emoji: "🏊", options: ["Swim", "Climb", "Sing", "Cook"], answer: 0, hint: "Fish do this naturally." },
+                { clue: "Closing your eyes at night in your warm bed.", emoji: "😴", options: ["Sleep", "Kick", "Walk", "Dance"], answer: 0, hint: "Zzzz..." },
+                { clue: "Looking at words in a book and understanding them.", emoji: "📖", options: ["Read", "Fly", "Drink", "Brush"], answer: 0, hint: "Reading a storybook." },
+                { clue: "Using a pencil to make words on paper.", emoji: "✍️", options: ["Write", "Jump", "Hop", "Wash"], answer: 0, hint: "Doing homework!" },
+                { clue: "Putting yummy food into your mouth and chewing.", emoji: "🍕", options: ["Eat", "Sing", "Sleep", "Listen"], answer: 0, hint: "Breakfast, lunch, dinner!" },
+                { clue: "Swallowing water or juice when you are thirsty.", emoji: "🥤", options: ["Drink", "Run", "Catch", "Cut"], answer: 0, hint: "Glug glug glug!" },
+                { clue: "Making pretty music with your singing voice.", emoji: "🎤", options: ["Sing", "Push", "Pull", "Build"], answer: 0, hint: "La la la!" },
+                { clue: "Moving your body happily to music.", emoji: "💃", options: ["Dance", "Freeze", "Stand", "Look"], answer: 0, hint: "Rhythm and dance!" },
+                { clue: "Birds do this in the sky with their wings.", emoji: "🦅", options: ["Fly", "Dig", "Bake", "Fold"], answer: 0, hint: "Soaring high!" },
+                { clue: "Making a funny sound when something is silly and happy.", emoji: "😃", options: ["Laugh", "Cry", "Sleep", "Throw"], answer: 0, hint: "Ha ha ha!" },
+                { clue: "Going up a tall tree or ladder using hands and feet.", emoji: "🧗", options: ["Climb", "Drive", "Spin", "Ride"], answer: 0, hint: "Monkeys climb!" },
+                { clue: "Using colors and brushes to make a picture.", emoji: "🎨", options: ["Draw", "Wash", "Knock", "Mop"], answer: 0, hint: "Art class activity." },
+                { clue: "Cleaning your teeth with a toothbrush and toothpaste.", emoji: "🪥", options: ["Brush", "Comb", "Fold", "Sneeze"], answer: 0, hint: "Twice a day!" },
+                { clue: "Using water and soap to clean your hands.", emoji: "🧼", options: ["Wash", "Bite", "Blow", "Shout"], answer: 0, hint: "Washing hands!" },
+                { clue: "Striking a ball forward with your foot.", emoji: "⚽", options: ["Kick", "Hug", "Wave", "Point"], answer: 0, hint: "Soccer kick!" },
+                { clue: "Walking calmly on a footpath in the park.", emoji: "🚶", options: ["Walk", "Fly", "Dive", "Row"], answer: 0, hint: "Step by step." }
+            ]
+        };
+
+        // --- GAME STATE VARIABLES ---
+        let currentQuestions = [];
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let streak = 0;
+        let maxStreak = 0;
+        let correctAnswersCount = 0;
+        let soundEnabled = true;
+        let hintUsed = false;
+        let currentCategoryName = "";
+
+        // Web Audio API for sound effects
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+        function playSound(type) {
+            if (!soundEnabled) return;
+            try {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                if (type === 'correct') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(523.25, audioCtx.currentTime); // C5
+                    osc.frequency.exponentialRampToValueAtTime(880, audioCtx.currentTime + 0.3); // A5
+                    gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 0.3);
+                } else if (type === 'wrong') {
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(220, audioCtx.currentTime);
+                    osc.frequency.exponentialRampToValueAtTime(110, audioCtx.currentTime + 0.3);
+                    gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 0.3);
+                } else if (type === 'win') {
+                    confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } });
+                }
+            } catch (e) {
+                console.log("Audio play error", e);
+            }
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            document.getElementById('sound-icon').innerText = soundEnabled ? '🔊' : '🔇';
+        }
+
+        function showScreen(screenId) {
+            document.getElementById('category-screen').classList.add('hidden');
+            document.getElementById('game-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.add('hidden');
+
+            document.getElementById(screenId).classList.remove('hidden');
+        }
+
+        // --- STREAMING_CHUNK: Shuffle and Start Game Logic... ---
+        function shuffleArray(array) {
+            const arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        function startGame(category, customQuestions = null) {
+            if (customQuestions) {
+                currentQuestions = customQuestions;
+                currentCategoryName = "AI Magic Topic";
+            } else if (category === 'mixed') {
+                const all = [...QUESTION_BANK['living'], ...QUESTION_BANK['non-living'], ...QUESTION_BANK['action']];
+                currentQuestions = shuffleArray(all).slice(0, 10);
+                currentCategoryName = "Super Mix 🎯";
+            } else {
+                currentQuestions = shuffleArray(QUESTION_BANK[category]).slice(0, 10);
+                const labels = { 'living': 'Living Things 🐶', 'non-living': 'Non-Living Things 🚗', 'action': 'Action Verbs 🏃' };
+                currentCategoryName = labels[category];
+            }
+
+            // Shuffle options for each question to keep it fresh
+            currentQuestions = currentQuestions.map(q => {
+                const correctAnswerText = q.options[q.answer];
+                const shuffledOpts = shuffleArray(q.options);
+                const newAnswerIndex = shuffledOpts.indexOf(correctAnswerText);
+                return {
+                    ...q,
+                    options: shuffledOpts,
+                    answer: newAnswerIndex
+                };
+            });
+
+            currentQuestionIndex = 0;
+            score = 0;
+            streak = 0;
+            maxStreak = 0;
+            correctAnswersCount = 0;
+
+            document.getElementById('category-badge').innerText = currentCategoryName;
+            document.getElementById('score-text').innerText = score;
+            document.getElementById('streak-text').innerText = streak + ' Streak';
+
+            showScreen('game-screen');
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            hintUsed = false;
+            document.getElementById('hint-box').classList.add('hidden');
+            document.getElementById('feedback-banner').classList.add('hidden');
+
+            const q = currentQuestions[currentQuestionIndex];
+
+            // Progress text and bar
+            document.getElementById('question-progress').innerText = `Question ${currentQuestionIndex + 1}/${currentQuestions.length}`;
+            const progressPercent = ((currentQuestionIndex + 1) / currentQuestions.length) * 100;
+            document.getElementById('progress-bar-fill').style.width = `${progressPercent}%`;
+
+            // Text Clue (emoji picture removed from question display)
+            document.getElementById('clue-text').innerText = q.clue;
+            document.getElementById('hint-text').innerText = q.hint || "Think carefully about what fits best!";
+
+            // Render 4 Options
+            const optionBtns = document.querySelectorAll('.option-btn');
+            optionBtns.forEach((btn, idx) => {
+                btn.disabled = false;
+                btn.className = btn.className.replace(/bg-red-100|bg-emerald-100|border-red-400|border-emerald-500/g, '');
+                btn.classList.add('bg-white');
+
+                const optionTextEl = btn.querySelector('.option-text');
+                const optionIconEl = btn.querySelector('.option-icon');
+
+                optionTextEl.innerText = q.options[idx];
+                optionIconEl.classList.add('hidden');
+            });
+
+            // Automatically read question aloud
+            readQuestionAloud();
+        }
+
+        // --- STREAMING_CHUNK: Speech Synthesis (Read Aloud)... ---
+        function readQuestionAloud() {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel(); // stop previous
+                const q = currentQuestions[currentQuestionIndex];
+                const textToRead = `${q.clue}. Options are: ${q.options.join(', ')}`;
+                const utterance = new SpeechSynthesisUtterance(textToRead);
+                utterance.rate = 0.9; // standard clear reading speed for kids
+                utterance.pitch = 1.1; // cheerful tone
+                window.speechSynthesis.speak(utterance);
+            }
+        }
+
+        function useHint() {
+            if (hintUsed) return;
+            hintUsed = true;
+            document.getElementById('hint-box').classList.remove('hidden');
+
+            // Sound feedback
+            if (soundEnabled) {
+                playSound('correct');
+            }
+        }
+
+        // --- STREAMING_CHUNK: Answer Checking Logic... ---
+        function checkAnswer(selectedIndex) {
+            const q = currentQuestions[currentQuestionIndex];
+            const isCorrect = selectedIndex === q.answer;
+            const optionBtns = document.querySelectorAll('.option-btn');
+            const feedbackBanner = document.getElementById('feedback-banner');
+            const feedbackText = document.getElementById('feedback-text');
+
+            // Disable buttons temporarily
+            optionBtns.forEach(btn => btn.disabled = true);
+
+            if (isCorrect) {
+                playSound('correct');
+                streak++;
+                if (streak > maxStreak) maxStreak = streak;
+                correctAnswersCount++;
+
+                const pointsGained = hintUsed ? 50 : 100 + (streak * 10);
+                score += pointsGained;
+
+                // Style clicked option
+                const selectedBtn = optionBtns[selectedIndex];
+                selectedBtn.classList.remove('bg-white');
+                selectedBtn.classList.add('bg-emerald-100', 'border-emerald-500');
+                selectedBtn.querySelector('.option-icon').innerText = '✅';
+                selectedBtn.querySelector('.option-icon').classList.remove('hidden');
+
+                // Banner
+                feedbackBanner.className = "rounded-2xl p-4 text-center font-bold text-lg md:text-xl transition-all shadow-fun border-4 border-white bg-emerald-400 text-white animate-bounce";
+                feedbackText.innerText = `🌟 Excellent! +${pointsGained} Points!`;
+                feedbackBanner.classList.remove('hidden');
+
+                confetti({ particleCount: 30, spread: 60, origin: { y: 0.8 } });
+            } else {
+                playSound('wrong');
+                streak = 0;
+
+                // Style clicked option (wrong)
+                const selectedBtn = optionBtns[selectedIndex];
+                selectedBtn.classList.remove('bg-white');
+                selectedBtn.classList.add('bg-red-100', 'border-red-400');
+                selectedBtn.querySelector('.option-icon').innerText = '❌';
+                selectedBtn.querySelector('.option-icon').classList.remove('hidden');
+
+                // Highlight correct option
+                const correctBtn = optionBtns[q.answer];
+                correctBtn.classList.remove('bg-white');
+                correctBtn.classList.add('bg-emerald-100', 'border-emerald-500');
+                correctBtn.querySelector('.option-icon').innerText = '✅';
+                correctBtn.querySelector('.option-icon').classList.remove('hidden');
+
+                // Banner
+                feedbackBanner.className = "rounded-2xl p-4 text-center font-bold text-lg md:text-xl transition-all shadow-fun border-4 border-white bg-amber-400 text-white";
+                feedbackText.innerText = `Nice try! The right answer is "${q.options[q.answer]}".`;
+                feedbackBanner.classList.remove('hidden');
+            }
+
+            // Update UI Score & Streak
+            document.getElementById('score-text').innerText = score;
+            document.getElementById('streak-text').innerText = streak + ' Streak';
+
+            // Delay before next question
+            setTimeout(() => {
+                currentQuestionIndex++;
+                if (currentQuestionIndex < currentQuestions.length) {
+                    loadQuestion();
+                } else {
+                    endGame();
+                }
+            }, 2200);
+        }
+
+        function endGame() {
+            playSound('win');
+            showScreen('result-screen');
+
+            const accuracy = Math.round((correctAnswersCount / currentQuestions.length) * 100);
+
+            document.getElementById('final-score').innerText = `${score} Points`;
+            document.getElementById('final-accuracy').innerText = `${accuracy}% (${correctAnswersCount}/${currentQuestions.length})`;
+            document.getElementById('final-streak').innerText = `${maxStreak} 🔥`;
+
+            // Stars calculation
+            let starsHtml = "";
+            let title = "";
+            let subtitle = "";
+            let emoji = "";
+
+            if (accuracy >= 80) {
+                starsHtml = "⭐ ⭐ ⭐";
+                title = "Super Star Reader! 🌟";
+                subtitle = "Outstanding score! You know your words very well!";
+                emoji = "🏆";
+            } else if (accuracy >= 50) {
+                starsHtml = "⭐ ⭐ ⚪";
+                title = "Great Job! 🎉";
+                subtitle = "Good effort! Keep playing to earn 3 stars!";
+                emoji = "🎈";
+            } else {
+                starsHtml = "⭐ ⚪ ⚪";
+                title = "Keep Practicing! 💪";
+                subtitle = "Every time you play, you get smarter!";
+                emoji = "📚";
+            }
+
+            document.getElementById('stars-container').innerHTML = starsHtml;
+            document.getElementById('result-title').innerText = title;
+            document.getElementById('result-subtitle').innerText = subtitle;
+            document.getElementById('result-emoji').innerText = emoji;
+        }
+
+        function replayGame() {
+            startGame('mixed');
+        }
+
+        // --- STREAMING_CHUNK: AI Integration Modal Functions... ---
+        function openAiModal() {
+            document.getElementById('ai-modal').classList.remove('hidden');
+        }
+
+        function closeAiModal() {
+            document.getElementById('ai-modal').classList.add('hidden');
+        }
+
+        function setAiTopic(topic) {
+            document.getElementById('ai-topic-input').value = topic;
+        }
+
+        async function generateAiQuestions() {
+            const topic = document.getElementById('ai-topic-input').value.trim();
+            if (!topic) {
+                alert("Please type a topic or select one above!");
+                return;
+            }
+
+            const statusEl = document.getElementById('ai-status');
+            statusEl.classList.remove('hidden');
+
+            const systemPrompt = "You are an elementary school English teacher creating fun word guessing questions for kids ages 6 to 9 (Standard 1-3). Keep language simple, clear, and encouraging. Generate 5 multiple choice questions.";
+            const userQuery = `Create 5 word guessing questions about the topic: "${topic}". Each question must have a clue understandable by a 7-year-old, a fitting single emoji, 4 distinct options, an index for the correct answer (0-3), and a gentle hint.`;
+
+            const apiKey = ""; // Leave blank for dynamic runtime key insertion
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+            const payload = {
+                contents: [{ parts: [{ text: userQuery }] }],
+                systemInstruction: { parts: [{ text: systemPrompt }] },
+                generationConfig: {
+                    responseMimeType: "application/json",
+                    responseSchema: {
+                        type: "ARRAY",
+                        items: {
+                            type: "OBJECT",
+                            properties: {
+                                "clue": { "type": "STRING" },
+                                "emoji": { "type": "STRING" },
+                                "options": {
+                                    "type": "ARRAY",
+                                    "items": { "type": "STRING" }
+                                },
+                                "answer": { "type": "INTEGER" },
+                                "hint": { "type": "STRING" }
+                            },
+                            "required": ["clue", "emoji", "options", "answer", "hint"]
+                        }
+                    }
+                }
+            };
+
+            try {
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const result = await response.json();
+                statusEl.classList.add('hidden');
+
+                if (result.candidates && result.candidates[0]?.content?.parts[0]?.text) {
+                    const parsedQuestions = JSON.parse(result.candidates[0].content.parts[0].text);
+                    if (Array.isArray(parsedQuestions) && parsedQuestions.length > 0) {
+                        closeAiModal();
+                        startGame('ai', parsedQuestions);
+                        return;
+                    }
+                }
+                alert("Oops! Magic generation failed. Trying again with default questions.");
+            } catch (err) {
+                console.error("Gemini API Error:", err);
+                statusEl.classList.add('hidden');
+                alert("Couldn't generate AI questions right now. Enjoy our built-in categories!");
+            }
+        }
+    </script>
+</body>
+</html>
